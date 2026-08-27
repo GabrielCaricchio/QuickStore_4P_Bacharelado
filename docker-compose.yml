@@ -1,0 +1,67 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: quickstore-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-quickstore_db}
+      POSTGRES_USER: ${POSTGRES_USER:-quickstore_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-quickstore_pass}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - quickstore-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-quickstore_user} -d ${POSTGRES_DB:-quickstore_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./quickstore_backend
+      dockerfile: Dockerfile
+    container_name: quickstore-backend
+    restart: unless-stopped
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${POSTGRES_DB:-quickstore_db}
+      DB_USERNAME: ${POSTGRES_USER:-quickstore_user}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-quickstore_pass}
+      SERVER_PORT: ${BACKEND_PORT:-8080}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}
+      JWT_SECRET: ${JWT_SECRET:-404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970}
+      JWT_EXPIRATION_MS: ${JWT_EXPIRATION_MS:-86400000}
+    ports:
+      - "${BACKEND_PORT:-8080}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - quickstore-network
+
+  frontend:
+    build:
+      context: ./quickstore_frontend/quickstore-frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:8080/api}
+    container_name: quickstore-frontend
+    restart: unless-stopped
+    ports:
+      - "${FRONTEND_PORT:-5173}:80"
+    depends_on:
+      - backend
+    networks:
+      - quickstore-network
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  quickstore-network:
+    driver: bridge
