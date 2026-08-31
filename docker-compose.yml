@@ -1,0 +1,75 @@
+services:
+  # =========================================================================
+  # 1. Banco de Dados (PostgreSQL)
+  # =========================================================================
+  database:
+    image: postgres:16-alpine
+    container_name: quickstore-database
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - quickstore-network
+
+  # =========================================================================
+  # 2. Back-end (Spring Boot Java 21)
+  # =========================================================================
+  backend:
+    build:
+      context: ./backend/quickstore
+      dockerfile: Dockerfile
+    container_name: quickstore-backend
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://database:5432/${POSTGRES_DB}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      API_SECURITY_TOKEN_SECRET: ${API_SECURITY_TOKEN_SECRET}
+    ports:
+      - "${BACKEND_PORT:-8080}:8080"
+    depends_on:
+      database:
+        condition: service_healthy
+    networks:
+      - quickstore-network
+
+  # =========================================================================
+  # 3. Front-end (React + TypeScript + Nginx)
+  # =========================================================================
+  frontend:
+    build:
+      context: ./frontend/quickstore
+      dockerfile: Dockerfile
+    container_name: quickstore-frontend
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "${FRONTEND_PORT:-5173}:80"
+    depends_on:
+      - backend
+    networks:
+      - quickstore-network
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  quickstore-network:
+    driver: bridge
