@@ -17,7 +17,7 @@
 
 <br><br>
 
-<h4>Turma: SI 4°P manhã</h4>
+<h4>Turma: SI 4°P manhã | Back-End Frameworks - GSER2049800</h4>
 <h4>Sistema: QuickStore (Ecommerce)</h4>
 <h4>Equipe:</h4>
 <center>
