@@ -21,7 +21,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
     setErrorMsg("");
 
     if (!email || !password) {
-      setErrorMsg("Por favor, preencha todos os campos.");
+      setErrorMsg("Preencha todos os campos.");
       return;
     }
 
@@ -31,9 +31,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({
       onSuccess();
     } catch (err: unknown) {
       if (err instanceof Error) {
-        setErrorMsg(err.message || "E-mail ou senha inválidos.");
+        setErrorMsg(err.message || "E-mail ou senha incorretos.");
       } else {
-        setErrorMsg("Erro ao tentar fazer login. Verifique sua conexão com o servidor.");
+        setErrorMsg("Erro de conexão com o servidor.");
       }
     } finally {
       setIsSubmitting(false);
@@ -41,68 +41,69 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   };
 
   return (
-    <div className="qs-auth-container">
-      <div className="qs-auth-card">
-        <div className="qs-auth-header">
-          <div className="qs-auth-icon">🔐</div>
-          <h2>Bem-vindo de volta!</h2>
-          <p>Entre com sua conta QuickStore para continuar suas compras.</p>
+    <main className="main">
+      <section className="auth-card" aria-labelledby="login-titulo">
+        <div className="auth-card__header">
+          <h1 id="login-titulo">Entrar</h1>
+          <p className="auth-card__subtitle">
+            Acesse sua conta para acompanhar pedidos e finalizar compras.
+          </p>
         </div>
 
         {errorMsg && (
-          <div className="qs-alert-error" role="alert">
-            <span>⚠️</span> {errorMsg}
+          <div className="form-error-alert" role="alert">
+            {errorMsg}
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="qs-auth-form">
-          <div className="qs-form-group">
-            <label htmlFor="login-email">E-mail</label>
+        <form className="auth-form" onSubmit={handleSubmit}>
+          <div className="form-group">
+            <label htmlFor="email">E-mail</label>
             <input
-              id="login-email"
               type="email"
-              placeholder="seu.email@exemplo.com"
+              id="email"
+              name="email"
+              placeholder="seu@email.com"
+              autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              autoFocus
             />
           </div>
 
-          <div className="qs-form-group">
-            <label htmlFor="login-password">Senha</label>
+          <div className="form-group">
+            <label htmlFor="senha">Senha</label>
             <input
-              id="login-password"
               type="password"
-              placeholder="••••••••"
+              id="senha"
+              name="senha"
+              placeholder="Sua senha"
+              autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
             />
           </div>
 
-          <button
-            type="submit"
-            className="qs-btn-primary qs-btn-block"
-            disabled={isSubmitting}
-          >
-            {isSubmitting ? "Autenticando..." : "Entrar na Conta"}
+          <button type="submit" className="btn btn--primary" disabled={isSubmitting}>
+            {isSubmitting ? "Entrando..." : "Entrar"}
           </button>
         </form>
 
-        <div className="qs-auth-footer">
-          <span>Não possui uma conta?</span>
-          <button className="qs-link-btn" onClick={onNavigateRegister}>
-            Cadastre-se gratuitamente
-          </button>
-        </div>
-
-        <div className="qs-demo-credentials">
-          <p>💡 <strong>Conta de demonstração:</strong></p>
-          <code>demo@quickstore.com / senha123@</code>
-        </div>
-      </div>
-    </div>
+        <p className="auth-card__footer">
+          Não tem conta?{" "}
+          <a
+            href="cadastro.html"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigateRegister();
+            }}
+          >
+            Cadastre-se
+          </a>
+        </p>
+      </section>
+    </main>
   );
 };
 

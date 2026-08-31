@@ -80,12 +80,5 @@ public class DatabaseSeeder implements CommandLineRunner {
             productRepository.saveAll(List.of(fone, smartwatch, teclado, mouse, caixaSom));
         }
 
-        if (userRepository.count() == 0) {
-            User demoUser = new User();
-            demoUser.setName("Usuário Demo");
-            demoUser.setEmail("demo@quickstore.com");
-            demoUser.setPassword(passwordEncoder.encode("senha123@"));
-            userRepository.save(demoUser);
-        }
     }
 }

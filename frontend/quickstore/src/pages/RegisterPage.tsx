@@ -46,17 +46,17 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
     }
 
     if (password.length < 6) {
-      setErrorMsg("A senha deve conter no mínimo 6 caracteres.");
+      setErrorMsg("A senha deve conter no mínimo 6 dígitos.");
       return;
     }
 
     if (password !== confirmPassword) {
-      setErrorMsg("As senhas informadas não coincidem.");
+      setErrorMsg("As senhas não coincidem.");
       return;
     }
 
     if (!termsAccepted) {
-      setErrorMsg("Você precisa aceitar os Termos e Políticas.");
+      setErrorMsg("Você precisa aceitar os termos.");
       return;
     }
 
@@ -66,7 +66,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
       onSuccess();
     } catch (err: unknown) {
       if (err instanceof Error) {
-        setErrorMsg(err.message || "Erro ao criar conta. E-mail já utilizado.");
+        setErrorMsg(err.message || "Erro ao realizar cadastro.");
       } else {
         setErrorMsg("Erro de conexão com o servidor.");
       }
@@ -76,123 +76,152 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
   };
 
   return (
-    <div className="qs-auth-container">
-      <div className="qs-auth-card qs-auth-card-wide">
-        <div className="qs-auth-header">
-          <div className="qs-auth-icon">🚀</div>
-          <h2>Crie sua conta na QuickStore</h2>
-          <p>Cadastre-se para acompanhar seus pedidos e aproveitar promoções exclusivas.</p>
+    <main className="main">
+      <section className="auth-card" aria-labelledby="cadastro-titulo">
+        <div className="auth-card__header">
+          <h1 id="cadastro-titulo">Criar conta</h1>
+          <p className="auth-card__subtitle">
+            Cadastre-se para acompanhar pedidos, salvar favoritos e comprar com mais rapidez.
+          </p>
         </div>
 
         {errorMsg && (
-          <div className="qs-alert-error" role="alert">
-            <span>⚠️</span> {errorMsg}
+          <div className="form-error-alert" role="alert">
+            {errorMsg}
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="qs-auth-form">
-          <div className="qs-form-group">
-            <label htmlFor="reg-name">Nome Completo *</label>
-            <input
-              id="reg-name"
-              type="text"
-              placeholder="Ex: João da Silva"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              required
-            />
-          </div>
+        <form className="auth-form" onSubmit={handleSubmit} noValidate>
+          <fieldset className="auth-form__fieldset">
+            <legend className="auth-form__legend">Dados pessoais</legend>
 
-          <div className="qs-form-group">
-            <label htmlFor="reg-email">E-mail *</label>
-            <input
-              id="reg-email"
-              type="email"
-              placeholder="Ex: joao@email.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-            />
-          </div>
-
-          <div className="qs-form-row">
-            <div className="qs-form-group">
-              <label htmlFor="reg-phone">Telefone</label>
+            <div className="form-group">
+              <label htmlFor="nome">Nome completo</label>
               <input
-                id="reg-phone"
                 type="text"
-                placeholder="(81) 98888-7777"
-                value={phone}
-                onChange={(e) => setPhone(formatPhone(e.target.value))}
-              />
-            </div>
-
-            <div className="qs-form-group">
-              <label htmlFor="reg-cpf">CPF</label>
-              <input
-                id="reg-cpf"
-                type="text"
-                placeholder="000.000.000-00"
-                value={cpf}
-                onChange={(e) => setCpf(formatCpf(e.target.value))}
-              />
-            </div>
-          </div>
-
-          <div className="qs-form-row">
-            <div className="qs-form-group">
-              <label htmlFor="reg-pass">Senha *</label>
-              <input
-                id="reg-pass"
-                type="password"
-                placeholder="Mínimo 6 dígitos"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                id="nome"
+                name="nome"
+                placeholder="Seu nome completo"
+                autoComplete="name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
                 required
               />
             </div>
 
-            <div className="qs-form-group">
-              <label htmlFor="reg-confirm">Confirmar Senha *</label>
+            <div className="form-group">
+              <label htmlFor="email">E-mail</label>
               <input
-                id="reg-confirm"
+                type="email"
+                id="email"
+                name="email"
+                placeholder="seu@email.com"
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
+            </div>
+
+            <div className="form-row">
+              <div className="form-group">
+                <label htmlFor="telefone">Telefone</label>
+                <input
+                  type="tel"
+                  id="telefone"
+                  name="telefone"
+                  placeholder="(00) 00000-0000"
+                  autoComplete="tel"
+                  value={phone}
+                  onChange={(e) => setPhone(formatPhone(e.target.value))}
+                />
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="cpf">CPF</label>
+                <input
+                  type="text"
+                  id="cpf"
+                  name="cpf"
+                  placeholder="000.000.000-00"
+                  inputMode="numeric"
+                  value={cpf}
+                  onChange={(e) => setCpf(formatCpf(e.target.value))}
+                />
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset className="auth-form__fieldset">
+            <legend className="auth-form__legend">Segurança</legend>
+
+            <div className="form-group">
+              <label htmlFor="senha">Senha</label>
+              <input
                 type="password"
+                id="senha"
+                name="senha"
+                placeholder="Mínimo 6 caracteres"
+                autoComplete="new-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
+              <span className="form-hint">Use letras, números e pelo menos um caractere especial.</span>
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="confirmar-senha">Confirmar senha</label>
+              <input
+                type="password"
+                id="confirmar-senha"
+                name="confirmar_senha"
                 placeholder="Repita a senha"
+                autoComplete="new-password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 required
               />
             </div>
-          </div>
+          </fieldset>
 
-          <div className="qs-checkbox-group">
-            <label className="qs-checkbox">
+          <fieldset className="auth-form__fieldset auth-form__fieldset--checkboxes">
+            <legend className="visually-hidden">Preferências e termos</legend>
+
+            <label className="checkbox">
               <input
                 type="checkbox"
+                id="termos"
+                name="termos"
                 checked={termsAccepted}
                 onChange={(e) => setTermsAccepted(e.target.checked)}
+                required
               />
-              <span>Concordo com os Termos de Uso e Política de Privacidade da QuickStore</span>
+              <span>
+                Li e aceito os <a href="#termos">Termos de Uso</a> e a <a href="#privacidade">Política de Privacidade</a>
+              </span>
             </label>
-          </div>
+          </fieldset>
 
-          <button
-            type="submit"
-            className="qs-btn-primary qs-btn-block"
-            disabled={isSubmitting}
-          >
-            {isSubmitting ? "Criando Conta..." : "Concluir Cadastro"}
+          <button type="submit" className="btn btn--primary" disabled={isSubmitting}>
+            {isSubmitting ? "Criando conta..." : "Criar conta"}
           </button>
         </form>
 
-        <div className="qs-auth-footer">
-          <span>Já possui cadastro?</span>
-          <button className="qs-link-btn" onClick={onNavigateLogin}>
-            Fazer login
-          </button>
-        </div>
-      </div>
-    </div>
+        <p className="auth-card__footer">
+          Já tem uma conta?{" "}
+          <a
+            href="login.html"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigateLogin();
+            }}
+          >
+            Entrar
+          </a>
+        </p>
+      </section>
+    </main>
   );
 };
 

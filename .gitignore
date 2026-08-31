@@ -5,6 +5,9 @@
 *.env
 !.env.example
 
+# Database persistence directory
+postgres_data/
+
 # OS and IDE Files
 .DS_Store
 Thumbs.db

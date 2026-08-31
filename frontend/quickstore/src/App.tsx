@@ -15,14 +15,8 @@ function MainContent() {
   const [currentView, setCurrentView] = useState<string>("home");
   const [selectedProduct, setSelectedProduct] = useState<Produto | null>(null);
   const [searchQuery, setSearchQuery] = useState<string>("");
-  const [selectedCategory, setSelectedCategory] = useState<string>("Todos");
 
-  const handleNavigateCatalog = (category?: string) => {
-    if (category) {
-      setSelectedCategory(category);
-    } else {
-      setSelectedCategory("Todos");
-    }
+  const handleNavigateCatalog = () => {
     setCurrentView("catalog");
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -33,33 +27,25 @@ function MainContent() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const handleSearchSubmit = () => {
-    if (searchQuery.trim()) {
-      setCurrentView("catalog");
-    }
-  };
-
   return (
-    <div className="qs-app">
+    <div className="app-container">
       <Header
         currentView={currentView}
         setCurrentView={setCurrentView}
-        searchQuery={searchQuery}
-        setSearchQuery={setSearchQuery}
-        onSearchSubmit={handleSearchSubmit}
       />
 
-      <main className="qs-main-content">
+      <div className="app-main-body">
         {currentView === "home" && (
           <HomePage
+            searchQuery={searchQuery}
+            setSearchQuery={setSearchQuery}
             onNavigateCatalog={handleNavigateCatalog}
-            onSelectProduct={handleSelectProduct}
+            onNavigateRegister={() => setCurrentView("register")}
           />
         )}
 
         {currentView === "catalog" && (
           <CatalogPage
-            initialCategory={selectedCategory}
             initialSearch={searchQuery}
             onSelectProduct={handleSelectProduct}
           />
@@ -85,48 +71,10 @@ function MainContent() {
             onNavigateLogin={() => setCurrentView("login")}
           />
         )}
-      </main>
+      </div>
 
-      <footer className="qs-footer">
-        <div className="qs-footer-container">
-          <div className="qs-footer-col">
-            <div className="qs-logo">
-              <span className="qs-logo-icon">⚡</span> Quick<span>Store</span>
-            </div>
-            <p>
-              A sua loja online de eletrônicos, periféricos e tecnologia com velocidade e segurança.
-            </p>
-          </div>
-
-          <div className="qs-footer-col">
-            <h4>Navegação Rápida</h4>
-            <ul>
-              <li><button onClick={() => setCurrentView("home")}>Início</button></li>
-              <li><button onClick={() => handleNavigateCatalog()}>Loja Completa</button></li>
-              <li><button onClick={() => handleNavigateCatalog("Eletrônicos")}>Eletrônicos</button></li>
-              <li><button onClick={() => handleNavigateCatalog("Periféricos")}>Periféricos</button></li>
-            </ul>
-          </div>
-
-          <div className="qs-footer-col">
-            <h4>Minha Conta</h4>
-            <ul>
-              <li><button onClick={() => setCurrentView("login")}>Entrar</button></li>
-              <li><button onClick={() => setCurrentView("register")}>Criar Conta</button></li>
-            </ul>
-          </div>
-
-          <div className="qs-footer-col">
-            <h4>Atendimento</h4>
-            <p>suporte@quickstore.com</p>
-            <p>(81) 98888-7777</p>
-            <p>Recife — PE, Brasil</p>
-          </div>
-        </div>
-
-        <div className="qs-footer-bottom">
-          <p>© {new Date().getFullYear()} QuickStore. Todos os direitos reservados. Backend Spring Boot & PostgreSQL.</p>
-        </div>
+      <footer className="footer">
+        <p>&copy; {new Date().getFullYear()} QuickStore. Todos os direitos reservados.</p>
       </footer>
 
       <CartDrawer />
