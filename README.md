@@ -190,3 +190,6 @@ quickstore/
 └── README.md
 ```
 
+## Licensa
+
+O projeto está sob o uso da [licensa Apache 2.0](./License)
