@@ -76,6 +76,8 @@
   </table>
 </div>
 
+<br>
+
 # 🛍️ QuickStore — E-Commerce Marketplace (Spring Boot + React + Docker)
 
 > Projeto desenvolvido como trabalho de Bacharelado em Sistemas de Informação (SI4). Uma plataforma de e-commerce completa no modelo do Mercado Livre, construída com arquitetura MVC em camadas, boas práticas de código limpo e 100% conteinerizada com Docker Compose.
