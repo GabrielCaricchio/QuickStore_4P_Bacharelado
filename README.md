@@ -137,7 +137,7 @@ O objetivo é desenvolver uma plataforma e-commerce moderna, organizada e escal�
 
 1. **Clonar e acessar o repositório:**
    ```bash
-   git clone <URL_DO_REPOSITORIO>
+   git clone https://github.com/GabrielCaricchio/QuickStore_4P_Bacharelado.git
    cd quickstore
    ```
 
