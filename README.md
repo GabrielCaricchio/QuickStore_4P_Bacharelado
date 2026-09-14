@@ -108,6 +108,7 @@ O objetivo é desenvolver uma plataforma e-commerce moderna, organizada e escal�
 - **Spring Data JPA & Hibernate** para ORM e persistência de dados
 - **PostgreSQL 16** como banco de dados relacional
 - **Spring Security & JWT (com.auth0)** para autenticação stateless segura
+- **Swagger / OpenAPI 3 (Springdoc OpenAPI)** para documentação interativa e testes de API
 - **CORS Configurado** para comunicação entre domínios/contêineres
 - **Database Seeder automático** para inicialização de catálogo
 - **Spring Boot Actuator** com healthchecks
@@ -149,7 +150,9 @@ O objetivo é desenvolver uma plataforma e-commerce moderna, organizada e escal�
 3. **Acessar as aplicações:**
    - **Frontend (Web):** [http://localhost:5173](http://localhost:5173)
    - **Backend API:** [http://localhost:8080](http://localhost:8080)
-   - **Healthcheck:** [http://localhost:8080/actuator/health](http://localhost:8080/actuator/health)
+   - **Swagger UI (Documentação Interativa):** [http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html)
+   - **OpenAPI JSON Spec:** [http://localhost:8080/v3/api-docs](http://localhost:8080/v3/api-docs)
+   - **Healthcheck Actuator:** [http://localhost:8080/actuator/health](http://localhost:8080/actuator/health)
    - **Banco de Dados PostgreSQL:** `localhost:5432` (Usuário: `signalis`, Banco: `quickstore`)
 
 4. **Para parar os serviços:**
@@ -159,16 +162,43 @@ O objetivo é desenvolver uma plataforma e-commerce moderna, organizada e escal�
 
 ---
 
+## 📖 Documentação Interativa com Swagger (OpenAPI 3)
+
+A API do QuickStore conta com documentação interativa completa gerada via **Springdoc OpenAPI 3 (Swagger)**. Através dela, é possível visualizar os esquemas de dados de requisição e resposta (DTOs e entidades), parâmetros suportados e testar as rotas diretamente pelo navegador.
+
+### Como acessar a documentação:
+
+- **Swagger UI (Interface Web Interativa):**
+  👉 [http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html) (ou [http://localhost:8080/swagger-ui/index.html](http://localhost:8080/swagger-ui/index.html))
+- **Especificação OpenAPI (JSON):**
+  👉 [http://localhost:8080/v3/api-docs](http://localhost:8080/v3/api-docs)
+
+### Como testar endpoints protegidos no Swagger UI:
+
+Alguns endpoints exigem autenticação via **Bearer Token JWT** (como `GET /user` e `POST /products`). Siga os passos abaixo para autenticar na própria interface do Swagger:
+
+1. Acesse o [Swagger UI](http://localhost:8080/swagger-ui.html).
+2. Na seção **Autenticação**, execute o endpoint `POST /auth/login` (ou `POST /auth/register`) informando suas credenciais.
+3. Copie o valor do campo `token` retornado no corpo da resposta JSON.
+4. No topo da página do Swagger UI, clique no botão **Authorize 🔓**.
+5. No modal exibido, cole o token no campo **Value** do esquema `bearerAuth` e clique em **Authorize**, depois em **Close**.
+6. Pronto! Agora todas as chamadas para rotas autenticadas (`GET /user`, `POST /products`) enviarão automaticamente o cabeçalho `Authorization: Bearer <seu-token>`.
+
+---
+
 ## 📡 Endpoints da API
 
 | Método | Endpoint | Descrição | Autenticação |
 |---|---|---|---|
-| `GET` | `/products` | Lista todos os produtos (com filtros `search` e `category`) | Pública |
+| `GET` | `/products` | Lista todos os produtos (com filtros opcionais `search` e `category`) | Pública |
 | `GET` | `/products/{id}` | Busca produto específico por ID | Pública |
+| `POST` | `/products` | Cadastra um novo produto no catálogo | Bearer Token (JWT) |
 | `POST` | `/auth/login` | Realiza login e gera token JWT | Pública |
-| `POST` | `/auth/register` | Cria uma nova conta de usuário | Pública |
-| `GET` | `/user` | Retorna dados do usuário autenticado | Bearer Token |
-| `GET` | `/actuator/health` | Status de saúde da aplicação | Pública |
+| `POST` | `/auth/register` | Cria uma nova conta de usuário e gera token JWT | Pública |
+| `GET` | `/user` | Retorna dados do perfil do usuário autenticado | Bearer Token (JWT) |
+| `GET` | `/actuator/health` | Status de saúde da aplicação (Healthcheck) | Pública |
+| `GET` | `/swagger-ui.html` | Interface gráfica interativa do Swagger | Pública |
+| `GET` | `/v3/api-docs` | Especificação OpenAPI 3 em formato JSON | Pública |
 
 ---
 
